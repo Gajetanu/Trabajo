@@ -7,17 +7,35 @@ const expandSection = (sectionName) => {
   const root = document.getElementById(`section-${sectionName}`);
   const chevron = root.querySelector('.header img');
   const content = root.querySelector(`.content`);
+  const header = root.querySelector('.header');
 
   if (root.getAttribute('data-expanded') === null) {
-    // Show the section
+    // Show section
     chevron.style.transform = 'rotate(0deg)';
     content.style.display = 'block';
     root.setAttribute('data-expanded', '');
+    root.classList.add('expanded');
+    header.setAttribute('aria-expanded', 'true');
+    
+    // Play transition sound
+    if (window.soundSystem) {
+      window.soundSystem.play('transition');
+    }
+    
+    // Add subtle animation
+    content.style.animation = 'slideDownEnhanced 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
   } else {
-    // Hide the section
+    // Hide section
     chevron.style.transform = 'rotate(180deg)';
     content.style.display = 'none';
     root.removeAttribute('data-expanded');
+    root.classList.remove('expanded');
+    header.setAttribute('aria-expanded', 'false');
+    
+    // Play transition sound
+    if (window.soundSystem) {
+      window.soundSystem.play('transition');
+    }
   }
 };
 
@@ -30,10 +48,24 @@ const colourInput = async (inputNode, allowedToBeEmpty, allowedToBeFile, allowed
     (allowedToBeFile && (await doesFileExist(value))) ||
     (allowedToBeADirectory && (await doesFolderExist(value)))
   ) {
-    inputNode.style.border = '';
+    inputNode.style.borderColor = '';
+    inputNode.style.boxShadow = '';
+    inputNode.classList.remove('animate-error');
+    inputNode.classList.add('animate-success');
+    if (window.soundSystem) {
+      window.soundSystem.play('success');
+    }
+    setTimeout(() => inputNode.classList.remove('animate-success'), 600);
     return true;
   } else {
-    inputNode.style.border = '1px solid rgb(244, 67, 54)';
+    inputNode.style.borderColor = 'var(--error)';
+    inputNode.style.boxShadow = '0 0 0 3px var(--error-transparent)';
+    inputNode.classList.remove('animate-success');
+    inputNode.classList.add('animate-error');
+    if (window.soundSystem) {
+      window.soundSystem.play('error');
+    }
+    setTimeout(() => inputNode.classList.remove('animate-error'), 600);
     return false;
   }
 };
